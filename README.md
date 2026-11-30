@@ -1,64 +1,73 @@
+![Network Connectivity Checker](assets/repository-banner.png)
+
 # Network Connectivity Checker
 
-A Python-based network troubleshooting tool that checks basic network connectivity and DNS resolution on Windows systems.
+A lightweight Python-based network troubleshooting tool for checking gateway reachability, internet connectivity, packet loss, and DNS resolution on Windows.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white" alt="Python 3.8+">
+  <img src="https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/Dependencies-None-brightgreen" alt="No external dependencies">
+  <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License">
+</p>
+
+## Overview
+
+Network Connectivity Checker is a command-line tool designed to perform basic network diagnostics and help identify common connectivity issues.
+
+It runs three checks and displays their results in a single, organized report.
 
 ## Features
 
-- **Gateway Reachability:** Checks connectivity to the default network gateway.
-- **Internet Connectivity:** Tests connectivity to a public IP address.
-- **DNS Resolution:** Checks whether a domain name can be resolved to an IP address.
-- **Packet Loss Calculation:** Calculates packet loss percentage during connectivity tests.
-- **Error Handling:** Handles common ping execution errors and DNS resolution failures.
-- **Connectivity Report:** Displays all test results in one organized report.
+- **Gateway Reachability:** Tests connectivity to the local network gateway using ICMP ping.
+- **Internet Connectivity:** Checks reachability of a public IP address.
+- **DNS Resolution:** Resolves a domain name to its IPv4 address.
+- **Packet Loss Calculation:** Calculates packet loss percentage from ping statistics.
+- **Error Handling:** Handles common ping execution errors, timeouts, and DNS resolution failures.
+- **Connectivity Report:** Displays the results of all checks in one report.
 
 ## Technologies Used
 
-- Python 3.8+
-- Subprocess
-- Socket
-- Regular Expressions
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| Subprocess | Execute Windows ping commands |
+| Socket | DNS resolution |
+| Regular Expressions | Parse ping statistics |
+| Git & GitHub | Version control and project hosting |
 
-## Requirements
+## Architecture
 
-- Windows operating system
-- Python 3.8 or higher
+The following diagram illustrates the application's execution workflow:
 
-No external Python packages are required.
+```mermaid
+flowchart TD
+    A([Start]) --> B[Main Workflow]
 
-## Configuration
+    B --> C[Gateway Reachability Check]
+    B --> D[Public IP Reachability Check]
+    B --> E[DNS Resolution Check]
 
-You can configure the network targets and packet count in `main.py`:
+    C --> F[Collect Gateway Results]
+    D --> G[Collect Internet Results]
+    E --> H[Collect DNS Results]
 
-```python
-gateway_ip = "192.168.1.1"
-public_ip = "8.8.8.8"
-public_website = "google.com"
-n_sent_packets = 5
+    F --> I[Generate Connectivity Report]
+    G --> I
+    H --> I
+
+    I --> J([End])
+
+    classDef process fill:#153B65,stroke:#3B82F6,color:#FFFFFF
+    classDef terminal fill:#166534,stroke:#22C55E,color:#FFFFFF
+
+    class B,C,D,E,F,G,H,I process
+    class A,J terminal
 ```
 
-Change these values according to your network environment.
+## Application Preview
 
-## How to Run
-
-1. Clone the repository:
-
-```bash
-git clone YOUR_REPOSITORY_URL
-```
-
-2. Navigate to the project directory:
-
-```bash
-cd network-connectivity-checker
-```
-
-3. Run the application:
-
-```bash
-python main.py
-```
-
-## Sample Output
+The application displays a summary of the connectivity tests in the terminal.
 
 ```text
 =============================================
@@ -87,22 +96,84 @@ CHECK COMPLETED
 =============================================
 ```
 
+> The output above is an example. Actual results depend on the network environment.
+
+## Requirements
+
+- Windows operating system
+- Python 3.8 or higher
+
+No external Python packages are required.
+
+## Configuration
+
+Update the configuration variables in `main.py` to match your network environment:
+
+```python
+gateway_ip = "192.168.1.1"
+public_ip = "8.8.8.8"
+public_website = "google.com"
+n_sent_packets = 5
+```
+
+## Installation & Usage
+
+**1. Clone the repository**
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+**2. Navigate to the project directory**
+
+```bash
+cd network-connectivity-checker
+```
+
+**3. Run the application**
+
+```bash
+python main.py
+```
+![Application Output](screenshots/network-report.png)
 ## Project Structure
 
 ```text
 network-connectivity-checker/
 │
+├── assets/
+│   └── repository-banner.png
+│
+├── screenshots/
+│   └── network-report.png
+│
 ├── main.py
 ├── README.md
+├── LICENSE
 └── .gitignore
 ```
 
 ## Limitations
 
-- Ping output parsing is designed for Windows English-language output.
-- DNS resolution uses Python's `socket.gethostbyname()`, which resolves IPv4 addresses.
+- Ping statistics parsing is designed for English-language Windows output.
+- DNS resolution uses `socket.gethostbyname()`, which resolves IPv4 addresses.
 - ICMP traffic may be blocked by firewalls or network policies.
+- The configured gateway IP should match the gateway address used by the local network.
+
+## Future Improvements
+
+- Add support for Linux and macOS.
+- Export diagnostic reports to CSV or text files.
+- Add configurable timeout and retry options.
+- Improve command-line arguments and configuration handling.
+- Add automated unit tests.
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ## Author
 
-Add your name and GitHub profile link here.
+**Ahmed Shahin**
+
+[GitHub Profile](https://github.com/ahmedshahin12347)
