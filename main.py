@@ -12,7 +12,7 @@ def check_gateway_reachability(
                                 gateway_ip: str ,
                                  n_sent_packets = 5
                                  ) -> Tuple[bool, Optional[int], Optional[int], Optional[float]]:
-                                 
+
     '''
     Check if the gateway is reachable by pinging it.
     '''
@@ -35,5 +35,59 @@ def check_gateway_reachability(
         return True,sent_count,received_count,packet_loss_percentage
     return False,None,None,None
 
+
+def check_public_ip_reachability(
+                                public_ip: str,
+                                n_sent_packets: int = 5
+                            ) -> Tuple[bool, Optional[int], Optional[int], Optional[float]]:
+
+    """
+    Check internet connectivity by pinging a public IP address.
+
+    Returns:
+        Tuple containing:
+        - Reachability status
+        - Number of packets sent
+        - Number of packets received
+        - Packet loss percentage
+    """
+    result = subprocess.run(
+        ["ping", "-n", str(n_sent_packets), public_ip],
+        capture_output=True,
+        text=True,
+        check=False
+    )
+
+    match = re.search(
+        r"Sent = (\d+), Received = (\d+), Lost = (\d+)",
+        result.stdout
+    )
+
+    if not match:
+        return False, None, None, None
+
+    sent_count = int(match.group(1))
+    received_count = int(match.group(2))
+    lost_count = int(match.group(3))
+
+    packet_loss_percentage = (
+        lost_count / sent_count * 100 if sent_count else None
+    )
+
+    is_reachable = received_count > 0
+
+    return (
+        is_reachable,
+        sent_count,
+        received_count,
+        packet_loss_percentage
+    )
+
 is_reachable,n_sent,n_received,perc_loss = check_gateway_reachability(gateway_ip,n_sent_packets)
+is_reachable, sent, received, loss = check_public_ip_reachability(public_ip)
+
+print("Public IP Reachable:", is_reachable)
+print("Packets Sent:", sent)
+print("Packets Received:", received)
+print("Packet Loss:", loss)
 
