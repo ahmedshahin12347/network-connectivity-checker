@@ -1,4 +1,5 @@
 import subprocess
+import socket
 import re
 from typing import Optional, Tuple
 
@@ -15,6 +16,13 @@ def check_gateway_reachability(
 
     '''
     Check if the gateway is reachable by pinging it.
+
+    Returns:
+        Tuple containing:
+        - Reachability status
+        - Number of packets sent
+        - Number of packets received
+        - Packet loss percentage
     '''
     sent_count = n_sent_packets
     result = subprocess.run(["ping", "-n", str(sent_count), gateway_ip],
@@ -83,11 +91,26 @@ def check_public_ip_reachability(
         packet_loss_percentage
     )
 
+def check_dns_resolution(domain_name: str) -> Tuple[bool, Optional[str]]:
+    """
+    Check whether a domain name can be resolved to an IP address.
+
+    Returns:
+        Tuple containing:
+        - DNS resolution status
+        - Resolved IP address, if successful
+    """
+    try:
+        resolved_ip = socket.gethostbyname(domain_name)
+        return True, resolved_ip
+
+    except socket.gaierror:
+        return False, None
+trial = "dsfljnsdknf.com"
 is_reachable,n_sent,n_received,perc_loss = check_gateway_reachability(gateway_ip,n_sent_packets)
 is_reachable, sent, received, loss = check_public_ip_reachability(public_ip)
+is_resolved, resolved_ip = check_dns_resolution(trial)
 
-print("Public IP Reachable:", is_reachable)
-print("Packets Sent:", sent)
-print("Packets Received:", received)
-print("Packet Loss:", loss)
+print("DNS Resolution:", is_resolved)
+print("Resolved IP:", resolved_ip)
 
