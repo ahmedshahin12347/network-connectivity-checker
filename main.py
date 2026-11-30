@@ -11,6 +11,7 @@ public_website = "google.com"
 n_sent_packets = 5
 
 
+
 def _check_ping(
     target_ip: str,
     n_sent_packets: int
@@ -28,12 +29,17 @@ def _check_ping(
     if n_sent_packets <= 0:
         raise ValueError("Number of packets must be greater than zero.")
 
-    result = subprocess.run(
-        ["ping", "-n", str(n_sent_packets), target_ip],
-        capture_output=True,
-        text=True,
-        check=False
-    )
+    try:
+        result = subprocess.run(
+            ["ping", "-n", str(n_sent_packets), target_ip],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=max(10, n_sent_packets * 2)
+        )
+
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        return False, None, None, None
 
     match = re.search(
         r"Sent = (\d+), Received = (\d+), Lost = (\d+)",
@@ -61,6 +67,7 @@ def _check_ping(
     )
 
 
+
 def check_gateway_reachability(
     gateway_ip: str,
     n_sent_packets: int = 5
@@ -81,6 +88,7 @@ def check_public_ip_reachability(
     return _check_ping(public_ip, n_sent_packets)
 
 
+
 def check_dns_resolution(
     domain_name: str
 ) -> Tuple[bool, Optional[str]]:
@@ -96,7 +104,7 @@ def check_dns_resolution(
         resolved_ip = socket.gethostbyname(domain_name)
         return True, resolved_ip
 
-    except socket.gaierror:
+    except (socket.gaierror, OSError):
         return False, None
 
 
@@ -127,13 +135,13 @@ def main() -> None:
     print("Status:", "Reachable" if gateway_result[0] else "Unreachable")
     print("Packets Sent:", gateway_result[1])
     print("Packets Received:", gateway_result[2])
-    print("Packet Loss:", gateway_result[3])
+    print("Packet Loss:",f"{gateway_result[3]}%" if gateway_result[3] is not None else "N/A")
 
     print("\n[2] Internet Connectivity")
     print("Status:", "Reachable" if public_ip_result[0] else "Unreachable")
     print("Packets Sent:", public_ip_result[1])
     print("Packets Received:", public_ip_result[2])
-    print("Packet Loss:", public_ip_result[3])
+    print("Packet Loss:",f"{public_ip_result[3]}%" if public_ip_result[3] is not None else "N/A")
 
     print("\n[3] DNS Resolution")
     print("Domain:", public_website)
