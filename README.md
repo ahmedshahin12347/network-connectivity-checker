@@ -121,7 +121,7 @@ n_sent_packets = 5
 **1. Clone the repository**
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/ahmedshahin12347/network-connectivity-checker
 ```
 
 **2. Navigate to the project directory**
